@@ -1,0 +1,128 @@
+name: TipsyPet
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: zh-Hans
+  knownRegions: [zh-Hans, en, ja]
+settings:
+  base:
+    APP_ID: com.hgsldswk.tipsypet
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  TipsyPet:
+    type: application
+    platform: iOS
+    sources:
+      - path: TipsyPet
+        excludes: [Anim]
+      - path: TipsyPet/Anim   # animation frames, copied as a folder
+        type: folder
+      - Shared
+    dependencies:
+      - target: TipsyPetWidget
+        embed: true
+    entitlements:
+      path: TipsyPet/TipsyPet.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.tipsypet]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: TipsyPet AppStore
+    info:
+      path: TipsyPet/Info.plist
+      properties:
+        CFBundleDisplayName: 微醺小兽
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        NSSupportsLiveActivities: true
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.hgsldswk.tipsypet.daily]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.hgsldswk.tipsypet.routing
+            CFBundleURLSchemes: [tipsypet]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        "UISupportedInterfaceOrientations~ipad": [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+        NSPhotoLibraryAddUsageDescription: 将你选择的一周绘日记保存到相册。
+  TipsyPetWidget:
+    type: app-extension
+    platform: iOS
+    sources: [TipsyPetWidget, Shared, TipsyPet/Localizable.xcstrings, TipsyPet/Assets.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).widget
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET_EXTENSION"
+        SKIP_INSTALL: YES
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: TipsyPet Widget AppStore
+    entitlements:
+      path: TipsyPetWidget/TipsyPetWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.tipsypet]
+    info:
+      path: TipsyPetWidget/Info.plist
+      properties:
+        CFBundleDisplayName: 微醺小兽
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  TipsyPetTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [TipsyPetTests]
+    dependencies:
+      - target: TipsyPet
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/TipsyPet.app/TipsyPet"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  TipsyPetUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [TipsyPetUITests]
+    dependencies:
+      - target: TipsyPet
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: TipsyPet
+schemes:
+  TipsyPet:
+    build:
+      targets:
+        TipsyPet: all
+        TipsyPetTests: [test]
+    test:
+      config: Debug
+      targets: [TipsyPetTests]
+  TipsyPetUI:
+    build:
+      targets:
+        TipsyPet: all
+        TipsyPetUITests: [test]
+    test:
+      config: Debug
+      targets: [TipsyPetUITests]
